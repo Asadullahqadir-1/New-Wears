@@ -77,18 +77,30 @@ class ShoppingCart {
 // Initialize cart
 const cart = new ShoppingCart();
 
+// The amount to charge: on sale items the old, crossed-out price comes first and must be skipped
+function readPrice(productCard) {
+    const price = productCard.querySelector('.price').cloneNode(true);
+    price.querySelector('.original-price')?.remove();
+    return parseFloat(price.textContent.replace('$', ''));
+}
+
+function readProduct(productCard) {
+    const name = productCard.querySelector('h3').textContent.trim();
+    const selectedColor = productCard.querySelector('.color-dot.active')?.style.backgroundColor || '';
+    return {
+        // The same item in another colour is a separate line in the cart
+        id: [name, selectedColor].filter(Boolean).join(' / '),
+        name,
+        price: readPrice(productCard),
+        image: productCard.querySelector('img').src,
+        selectedColor
+    };
+}
+
 // Add to cart functionality
 document.querySelectorAll('.add-to-cart').forEach(button => {
     button.addEventListener('click', (e) => {
-        const productCard = e.target.closest('.product-card');
-        const product = {
-            id: productCard.dataset.id,
-            name: productCard.querySelector('h3').textContent,
-            price: parseFloat(productCard.querySelector('.price').textContent.replace('$', '')),
-            image: productCard.querySelector('img').src,
-            selectedColor: productCard.querySelector('.color-dot.active')?.style.backgroundColor || 'default'
-        };
-        cart.addItem(product);
+        cart.addItem(readProduct(e.target.closest('.product-card')));
     });
 });
 
