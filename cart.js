@@ -240,6 +240,14 @@ document.querySelectorAll('.filter-btn').forEach(button => {
     });
 });
 
+// Category cards choose the matching filter, then the link scrolls to the products
+document.querySelectorAll('.category-link[data-filter]').forEach(link => {
+    link.addEventListener('click', () => {
+        [...document.querySelectorAll('.filter-btn')]
+            .find(button => button.textContent.trim() === link.dataset.filter)?.click();
+    });
+});
+
 // Quick View
 let quickViewCard = null;
 document.querySelectorAll('.product-card').forEach(card => {
@@ -269,7 +277,9 @@ document.querySelector('.quick-view-add').addEventListener('click', () => {
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function (e) {
         e.preventDefault();
-        const target = document.querySelector(this.getAttribute('href'));
+        const href = this.getAttribute('href');
+        // A bare "#" is not a valid selector and used to throw an error
+        const target = href.length > 1 ? document.querySelector(href) : null;
         if (target) {
             target.scrollIntoView({
                 behavior: 'smooth',
