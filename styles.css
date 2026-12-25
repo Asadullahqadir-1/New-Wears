@@ -643,7 +643,7 @@ footer {
 .cart-sidebar {
     position: fixed;
     top: 0;
-    right: -400px;
+    right: 0;
     width: 400px;
     height: 100vh;
     background-color: white;
@@ -897,7 +897,6 @@ input[type="password"] {
 @media (max-width: 768px) {
     .cart-sidebar {
         width: 100%;
-        right: -100%;
     }
 
     .modal-content {
@@ -1188,4 +1187,18 @@ textarea:focus {
 .quick-view-btn:hover {
     background-color: white;
     box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-} 
+}
+
+.cart-item-color {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 1px solid #ddd;
+    vertical-align: middle;
+}
+
+.checkout-btn:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}

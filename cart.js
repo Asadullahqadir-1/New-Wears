@@ -1,9 +1,20 @@
 // Cart functionality
 class ShoppingCart {
     constructor() {
-        this.cart = JSON.parse(localStorage.getItem('cart')) || [];
+        this.cart = this.loadCart();
         this.total = 0;
         this.updateCartCount();
+        this.render();
+    }
+
+    loadCart() {
+        try {
+            const saved = JSON.parse(localStorage.getItem('cart'));
+            // Skip damaged entries, and ones saved before products had an id
+            return Array.isArray(saved) ? saved.filter(item => item?.id && item.quantity > 0 && item.price >= 0) : [];
+        } catch {
+            return [];
+        }
     }
 
     addItem(product) {
@@ -37,10 +48,11 @@ class ShoppingCart {
     updateQuantity(productId, quantity) {
         const item = this.cart.find(item => item.id === productId);
         if (item) {
-            item.quantity = quantity;
-            if (item.quantity <= 0) {
+            if (quantity <= 0) {
                 this.removeItem(productId);
+                return;
             }
+            item.quantity = quantity;
         }
         this.saveCart();
         this.updateCartCount();
@@ -53,6 +65,66 @@ class ShoppingCart {
 
     saveCart() {
         localStorage.setItem('cart', JSON.stringify(this.cart));
+        this.render();
+    }
+
+    render() {
+        const list = document.querySelector('.cart-items');
+        document.querySelector('.total-amount').textContent = '$' + this.calculateTotal().toFixed(2);
+        document.querySelector('.checkout-btn').disabled = this.cart.length === 0;
+        if (this.cart.length === 0) {
+            const empty = document.createElement('p');
+            empty.textContent = 'Your cart is empty.';
+            list.replaceChildren(empty);
+            return;
+        }
+        list.replaceChildren(...this.cart.map(item => this.renderItem(item)));
+    }
+
+    renderItem(item) {
+        const row = document.createElement('div');
+        row.className = 'cart-item';
+
+        const image = document.createElement('img');
+        image.src = item.image;
+        image.alt = '';
+
+        const details = document.createElement('div');
+        details.className = 'cart-item-details';
+        const name = document.createElement('strong');
+        name.textContent = item.name;
+        if (item.color) {
+            const dot = document.createElement('span');
+            dot.className = 'cart-item-color';
+            dot.style.backgroundColor = item.color;
+            name.append(' ', dot);
+        }
+        const price = document.createElement('p');
+        price.textContent = '$' + (item.price * item.quantity).toFixed(2);
+
+        const quantity = document.createElement('div');
+        quantity.className = 'cart-item-quantity';
+        const button = (text, label, action) => {
+            const element = document.createElement('button');
+            element.type = 'button';
+            element.className = 'quantity-btn';
+            element.textContent = text;
+            element.setAttribute('aria-label', `${label} ${item.name}`);
+            element.addEventListener('click', action);
+            return element;
+        };
+        const count = document.createElement('span');
+        count.textContent = item.quantity;
+        quantity.append(
+            button('−', 'One less', () => this.updateQuantity(item.id, item.quantity - 1)),
+            count,
+            button('+', 'One more', () => this.updateQuantity(item.id, item.quantity + 1)),
+            button('×', 'Remove', () => this.removeItem(item.id))
+        );
+
+        details.append(name, price, quantity);
+        row.append(image, details);
+        return row;
     }
 
     updateCartCount() {
