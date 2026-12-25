@@ -170,7 +170,7 @@ function readProduct(productCard) {
 }
 
 // Add to cart functionality
-document.querySelectorAll('.add-to-cart').forEach(button => {
+document.querySelectorAll('.product-card .add-to-cart').forEach(button => {
     button.addEventListener('click', (e) => {
         cart.addItem(readProduct(e.target.closest('.product-card')));
     });
@@ -240,17 +240,29 @@ document.querySelectorAll('.filter-btn').forEach(button => {
     });
 });
 
-// Quick View Button (Add this to your product cards in HTML)
+// Quick View
+let quickViewCard = null;
 document.querySelectorAll('.product-card').forEach(card => {
     const quickViewBtn = document.createElement('button');
+    quickViewBtn.type = 'button';
     quickViewBtn.className = 'quick-view-btn';
     quickViewBtn.textContent = 'Quick View';
     card.appendChild(quickViewBtn);
 
     quickViewBtn.addEventListener('click', () => {
-        // Add your quick view logic here
-        console.log('Quick view for:', card.querySelector('h3').textContent);
+        quickViewCard = card;
+        const product = readProduct(card);
+        const modal = document.getElementById('quick-view-modal');
+        modal.querySelector('.quick-view-image').src = product.image;
+        modal.querySelector('.quick-view-name').textContent = product.name;
+        modal.querySelector('.quick-view-price').textContent = '$' + product.price.toFixed(2);
+        modal.classList.add('active');
     });
+});
+
+document.querySelector('.quick-view-add').addEventListener('click', () => {
+    cart.addItem(readProduct(quickViewCard));
+    document.getElementById('quick-view-modal').classList.remove('active');
 });
 
 // Smooth Scroll for Navigation Links
@@ -278,8 +290,8 @@ document.querySelectorAll('.product-card img').forEach(img => {
     });
 });
 
-// Add click effect to buttons
-document.querySelectorAll('button, .cta-button').forEach(button => {
+// Add click effect to buttons, except Quick View, which uses transform to stay centred
+document.querySelectorAll('button:not(.quick-view-btn), .cta-button').forEach(button => {
     button.addEventListener('mousedown', () => {
         button.style.transform = 'translateY(0)';
     });
@@ -316,7 +328,7 @@ if (newsletterForm) {
 }
 
 // Add loading animation to Add to Cart buttons
-document.querySelectorAll('.add-to-cart').forEach(button => {
+document.querySelectorAll('.product-card .add-to-cart').forEach(button => {
     button.addEventListener('click', function() {
         const originalText = this.textContent;
         this.textContent = 'Adding...';

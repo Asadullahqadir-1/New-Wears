@@ -1202,3 +1202,26 @@ textarea:focus {
     background-color: #ccc;
     cursor: not-allowed;
 }
+
+.quick-view-image {
+    width: 100%;
+    height: 260px;
+    object-fit: cover;
+    margin-bottom: 1rem;
+}
+
+/* Keyboard and touch users cannot hover */
+.quick-view-btn:focus-visible {
+    opacity: 1;
+}
+
+@media (hover: none) {
+    .quick-view-btn {
+        opacity: 1;
+        top: 1.5rem;
+        left: auto;
+        right: 0.5rem;
+        transform: none;
+        padding: 0.4rem 0.8rem;
+    }
+}
