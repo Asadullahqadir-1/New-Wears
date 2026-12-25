@@ -233,7 +233,10 @@ document.querySelectorAll('.filter-btn').forEach(button => {
     button.addEventListener('click', () => {
         document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
         button.classList.add('active');
-        // Add your filtering logic here
+        const category = button.textContent.trim();
+        document.querySelectorAll('.product-card').forEach(card => {
+            card.hidden = category !== 'All' && !card.dataset.category.split(' ').includes(category);
+        });
     });
 });
 
