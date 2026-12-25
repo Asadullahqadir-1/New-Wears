@@ -326,7 +326,7 @@ if (newsletterForm) {
         
         // Simulate form submission
         setTimeout(() => {
-            button.textContent = 'Subscribed!';
+            button.textContent = 'Demo: not sent';
             button.style.opacity = '1';
             newsletterForm.reset();
             
@@ -353,4 +353,17 @@ document.querySelectorAll('.product-card .add-to-cart').forEach(button => {
             }, 1000);
         }, 500);
     });
-}); 
+});
+
+// Forms with no server behind them: say so instead of pretending the message was sent
+document.querySelectorAll('.contact-form form, .footer-newsletter').forEach(form => {
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        form.reset();
+        cart.showNotification('This is a demo shop, so nothing was sent.');
+    });
+});
+
+document.querySelector('.checkout-btn').addEventListener('click', () => {
+    cart.showNotification('This is a demo shop, so there is no checkout.');
+});

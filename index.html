@@ -480,47 +480,5 @@
     <!-- Add scripts -->
     <script src="cart.js"></script>
     <script src="auth.js"></script>
-    <script>
-        // Security features
-        document.addEventListener('DOMContentLoaded', () => {
-            // Prevent XSS
-            const sanitizeInput = (input) => {
-                return input.replace(/[&<>"']/g, (match) => {
-                    const entities = {
-                        '&': '&amp;',
-                        '<': '&lt;',
-                        '>': '&gt;',
-                        '"': '&quot;',
-                        "'": '&#39;'
-                    };
-                    return entities[match];
-                });
-            };
-
-            // Form submission security
-            document.querySelectorAll('form').forEach(form => {
-                form.addEventListener('submit', (e) => {
-                    e.preventDefault();
-                    const formData = new FormData(form);
-                    const data = {};
-                    for (let [key, value] of formData.entries()) {
-                        data[key] = sanitizeInput(value);
-                    }
-                    // Handle form submission
-                    console.log('Form data:', data);
-                });
-            });
-
-            // CSRF Protection
-            const csrfToken = Math.random().toString(36).substr(2);
-            document.querySelectorAll('form').forEach(form => {
-                const input = document.createElement('input');
-                input.type = 'hidden';
-                input.name = '_csrf';
-                input.value = csrfToken;
-                form.appendChild(input);
-            });
-        });
-    </script>
 </body>
 </html> 
