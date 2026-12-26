@@ -6,6 +6,7 @@ A fashion shop front end built with plain HTML, CSS and JavaScript, with no fram
 
 ## What it does
 
+- Searches products by name
 - Filters products by Women, Men and Accessories
 - Shopping cart with quantities, colours, sale prices and a running total
 - The cart is saved in the browser, so it survives a refresh
