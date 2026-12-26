@@ -233,12 +233,24 @@ document.querySelectorAll('.filter-btn').forEach(button => {
     button.addEventListener('click', () => {
         document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
         button.classList.add('active');
-        const category = button.textContent.trim();
-        document.querySelectorAll('.product-card').forEach(card => {
-            card.hidden = category !== 'All' && !card.dataset.category.split(' ').includes(category);
-        });
+        showMatchingProducts();
     });
 });
+
+// A product must fit both the chosen category and the search box
+const productSearch = document.querySelector('.product-search');
+function showMatchingProducts() {
+    const category = document.querySelector('.filter-btn.active').textContent.trim();
+    const search = productSearch.value.trim().toLowerCase();
+    let shown = 0;
+    document.querySelectorAll('.product-card').forEach(card => {
+        const inCategory = category === 'All' || card.dataset.category.split(' ').includes(category);
+        card.hidden = !inCategory || !card.querySelector('h3').textContent.toLowerCase().includes(search);
+        shown += !card.hidden;
+    });
+    document.querySelector('.no-products').hidden = shown > 0;
+}
+productSearch.addEventListener('input', showMatchingProducts);
 
 // Category cards choose the matching filter, then the link scrolls to the products
 document.querySelectorAll('.category-link[data-filter]').forEach(link => {
